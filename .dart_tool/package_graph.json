@@ -13,7 +13,6 @@
         "dio",
         "flutter",
         "flutter_compass",
-        "flutter_localizations",
         "flutter_riverpod",
         "flutter_tts",
         "geolocator",
@@ -310,21 +309,6 @@
         "meta",
         "riverpod",
         "state_notifier"
-      ]
-    },
-    {
-      "name": "flutter_localizations",
-      "version": "0.0.0",
-      "dependencies": [
-        "characters",
-        "clock",
-        "collection",
-        "flutter",
-        "intl",
-        "material_color_utilities",
-        "meta",
-        "path",
-        "vector_math"
       ]
     },
     {

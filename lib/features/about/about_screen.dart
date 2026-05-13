@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/providers/settings_provider.dart';
 import '../../core/constants/app_constants.dart';
@@ -10,7 +11,6 @@ class AboutScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isAr = ref.watch(settingsProvider).locale.languageCode == 'ar';
-
     return Directionality(
       textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
@@ -21,29 +21,51 @@ class AboutScreen extends ConsumerWidget {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // App header
-            _AppHeader(isAr: isAr),
+            _AppHero(isAr: isAr),
             const SizedBox(height: 20),
-            // Description
             _InfoCard(
+              icon: Icons.info_outline_rounded, color: AppColors.info,
               title: isAr ? 'عن التطبيق' : 'About the App',
-              content: isAr
-                  ? 'رحلة آمنة هو تطبيق ذكي للمسافر العربي والمسلم، يجمع بين الخرائط والملاحة والأدعية الإسلامية والقبلة وأوقات الصلاة في تجربة متكاملة وآمنة.'
-                  : 'Safe Journey is a smart app for Arab and Muslim travelers, combining maps, navigation, Islamic duas, Qibla direction, and prayer times in a complete and safe experience.',
+              child: Text(
+                isAr
+                    ? 'رحلة آمنة هو تطبيقك المثالي للسفر الروحاني والآمن. يجمع بين أحدث تقنيات الملاحة والخرائط مع المحتوى الإسلامي الأصيل من أدعية وأوقات صلاة وبوصلة القبلة.'
+                    : 'Safe Journey is your perfect companion for safe and spiritual travel. It combines navigation technology with authentic Islamic content including duas, prayer times, and Qibla compass.',
+                style: const TextStyle(fontSize: 14, height: 1.75),
+              ),
             ),
-            const SizedBox(height: 12),
-            // Features
-            _FeaturesList(isAr: isAr),
-            const SizedBox(height: 12),
-            // Update history
+            const SizedBox(height: 16),
+            _FeaturesCard(isAr: isAr),
+            const SizedBox(height: 16),
+            _InfoCard(
+              icon: Icons.person_rounded, color: AppColors.secondary,
+              title: isAr ? 'المطور' : 'Developer',
+              child: Column(children: [
+                _DevRow(isAr ? 'الاسم' : 'Name', isAr ? AppConstants.developerName : AppConstants.developerNameEn, Icons.badge_rounded, AppColors.primary),
+                const SizedBox(height: 10),
+                _DevRow(isAr ? 'البريد' : 'Email', AppConstants.developerEmail, Icons.email_rounded, AppColors.info),
+                const SizedBox(height: 10),
+                _DevRow('WhatsApp', '+${AppConstants.developerWhatsApp}', Icons.chat_rounded, const Color(0xFF25D366)),
+                const SizedBox(height: 10),
+                _DevRow('Telegram', '@${AppConstants.developerTelegram}', Icons.send_rounded, const Color(0xFF2CA5E0)),
+              ]),
+            ),
+            const SizedBox(height: 16),
             _UpdateHistory(isAr: isAr),
-            const SizedBox(height: 12),
-            // Actions
-            _ActionButtons(isAr: isAr),
+            const SizedBox(height: 16),
+            _StoreLinks(isAr: isAr),
             const SizedBox(height: 20),
-            // Developer
-            _DeveloperCard(isAr: isAr),
-            const SizedBox(height: 30),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              TextButton(
+                onPressed: () async {
+                  final uri = Uri.parse(AppConstants.privacyPolicyUrl);
+                  if (await canLaunchUrl(uri)) launchUrl(uri);
+                },
+                child: Text(isAr ? 'سياسة الخصوصية' : 'Privacy Policy', style: const TextStyle(color: AppColors.primary)),
+              ),
+              const Text(' • ', style: TextStyle(color: AppColors.onSurfaceVariant)),
+              TextButton(onPressed: () {}, child: Text(isAr ? 'شروط الاستخدام' : 'Terms', style: const TextStyle(color: AppColors.primary))),
+            ]),
+            const SizedBox(height: 16),
           ],
         ),
       ),
@@ -51,384 +73,197 @@ class AboutScreen extends ConsumerWidget {
   }
 }
 
-class _AppHeader extends StatelessWidget {
+class _AppHero extends StatelessWidget {
   final bool isAr;
-
-  const _AppHeader({required this.isAr});
+  const _AppHero({required this.isAr});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.primaryDark, AppColors.primary, AppColors.primaryLight],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-              color: AppColors.primary.withOpacity(0.3),
-              blurRadius: 20,
-              offset: const Offset(0, 6)),
-        ],
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(28),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: [AppColors.primaryDark, AppColors.primary, Color(0xFF3DAD82)]),
+      borderRadius: BorderRadius.circular(24),
+      boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 8))],
+    ),
+    child: Column(children: [
+      Container(
+        width: 90, height: 90,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.2),
+            border: Border.all(color: Colors.white.withOpacity(0.4), width: 2)),
+        child: const Icon(Icons.explore_rounded, color: Colors.white, size: 48),
       ),
-      child: Column(
-        children: [
-          Container(
-            width: 90,
-            height: 90,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withOpacity(0.2),
-            ),
-            child: const Icon(Icons.explore_rounded,
-                color: Colors.white, size: 50),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'رحلة آمنة',
-            style: TextStyle(
-                color: Colors.white, fontSize: 26, fontWeight: FontWeight.w700),
-          ),
-          Text(
-            'Safe Journey',
-            style: TextStyle(
-                color: Colors.white.withOpacity(0.75), fontSize: 16),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              '${isAr ? 'الإصدار' : 'Version'} ${AppConstants.appVersion}',
-              style:
-                  const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
+      const SizedBox(height: 14),
+      const Text('رحلة آمنة', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
+      const Text('Safe Journey', style: TextStyle(color: Colors.white70, fontSize: 16)),
+      const SizedBox(height: 8),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(20)),
+        child: Text('v${AppConstants.appVersion}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
       ),
-    );
-  }
+    ]),
+  );
 }
 
-class _InfoCard extends StatelessWidget {
-  final String title;
-  final String content;
-
-  const _InfoCard({required this.title, required this.content});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.04), blurRadius: 10),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-          const SizedBox(height: 10),
-          Text(content,
-              style: const TextStyle(
-                  fontSize: 14, height: 1.7, color: AppColors.onSurfaceVariant)),
-        ],
-      ),
-    );
-  }
-}
-
-class _FeaturesList extends StatelessWidget {
+class _FeaturesCard extends StatelessWidget {
   final bool isAr;
-
-  const _FeaturesList({required this.isAr});
+  const _FeaturesCard({required this.isAr});
 
   @override
   Widget build(BuildContext context) {
-    final features = [
-      _Feature(Icons.map_rounded, isAr ? 'الخرائط والملاحة' : 'Maps & Navigation', AppColors.info),
-      _Feature(Icons.explore_rounded, isAr ? 'اتجاه القبلة' : 'Qibla Direction', AppColors.primary),
-      _Feature(Icons.access_time_rounded, isAr ? 'أوقات الصلاة' : 'Prayer Times', AppColors.asrColor),
-      _Feature(Icons.menu_book_rounded, isAr ? 'الأدعية والأذكار' : 'Duas & Dhikr', AppColors.secondary),
-      _Feature(Icons.shield_rounded, isAr ? 'وضع القيادة الآمن' : 'Safety Driving Mode', AppColors.warning),
-      _Feature(Icons.wifi_off_rounded, isAr ? 'دعم بدون إنترنت' : 'Offline Support', AppColors.success),
+    final features = isAr ? [
+      (Icons.map_rounded, 'خرائط وملاحة مع مقارنة الطرق'),
+      (Icons.explore_rounded, 'بوصلة القبلة بحساب فلكي دقيق'),
+      (Icons.access_time_rounded, 'أوقات الصلاة حسب GPS'),
+      (Icons.menu_book_rounded, 'أدعية السفر مع تشغيل صوتي'),
+      (Icons.shield_rounded, 'وضع القيادة الآمن'),
+      (Icons.wifi_off_rounded, 'دعم كامل بدون إنترنت'),
+    ] : [
+      (Icons.map_rounded, 'Maps & navigation with route comparison'),
+      (Icons.explore_rounded, 'Astronomical Qibla compass'),
+      (Icons.access_time_rounded, 'GPS-based prayer times'),
+      (Icons.menu_book_rounded, 'Travel duas with audio'),
+      (Icons.shield_rounded, 'Safe driving mode'),
+      (Icons.wifi_off_rounded, 'Full offline support'),
     ];
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.04), blurRadius: 10),
-        ],
-      ),
+    return _InfoCard(
+      icon: Icons.star_rounded, color: AppColors.warning,
+      title: isAr ? 'المميزات' : 'Features',
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            isAr ? 'المميزات' : 'Features',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-          ),
-          const SizedBox(height: 14),
-          ...features.map((f) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: f.color.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(f.icon, color: f.color, size: 18),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(f.label,
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w500)),
-                  ],
-                ),
-              )),
-        ],
+        children: features.map((f) => Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(children: [
+            Container(
+              width: 32, height: 32,
+              decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+              child: Icon(f.$1, color: AppColors.primary, size: 17),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(f.$2, style: const TextStyle(fontSize: 13))),
+          ]),
+        )).toList(),
       ),
     );
   }
 }
 
-class _Feature {
-  final IconData icon;
-  final String label;
-  final Color color;
-
-  const _Feature(this.icon, this.label, this.color);
+Widget _DevRow(String label, String value, IconData icon, Color color) {
+  return Row(children: [
+    Icon(icon, color: color, size: 18),
+    const SizedBox(width: 10),
+    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(label, style: const TextStyle(fontSize: 10, color: AppColors.onSurfaceVariant)),
+      Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+    ]),
+  ]);
 }
 
 class _UpdateHistory extends StatelessWidget {
   final bool isAr;
-
   const _UpdateHistory({required this.isAr});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.04), blurRadius: 10),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            isAr ? 'سجل التحديثات' : 'Update History',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+    final items = isAr
+        ? ['إطلاق التطبيق الأول', 'نظام الخرائط والملاحة مع مقارنة 4 طرق', 'بوصلة القبلة بحساب فلكي', 'أدعية السفر مع التشغيل الصوتي', 'أوقات الصلاة حسب الموقع']
+        : ['Initial app launch', 'Maps with 4-route comparison system', 'Astronomical Qibla compass', 'Travel duas with audio', 'GPS-based prayer times'];
+    return _InfoCard(
+      icon: Icons.history_rounded, color: AppColors.primary,
+      title: isAr ? 'سجل التحديثات' : 'Update History',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(10)),
+            child: const Text('v1.0.0', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
           ),
-          const SizedBox(height: 14),
-          _UpdateEntry(
-            version: '1.0.0',
-            date: 'May 2026',
-            changes: isAr
-                ? ['إطلاق التطبيق الأولي', 'الخرائط والملاحة', 'القبلة وأوقات الصلاة', 'الأدعية والأذكار', 'وضع القيادة الآمن']
-                : ['Initial app launch', 'Maps & Navigation', 'Qibla & Prayer Times', 'Duas & Dhikr', 'Safety Driving Mode'],
-          ),
-        ],
-      ),
+          const SizedBox(width: 8),
+          Text(isAr ? AppConstants.lastUpdate : AppConstants.lastUpdateEn,
+              style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
+        ]),
+        const SizedBox(height: 10),
+        ...items.map((item) => Padding(
+          padding: const EdgeInsets.only(bottom: 5),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('• ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 16)),
+            Expanded(child: Text(item, style: const TextStyle(fontSize: 13))),
+          ]),
+        )),
+      ]),
     );
   }
 }
 
-class _UpdateEntry extends StatelessWidget {
-  final String version;
-  final String date;
-  final List<String> changes;
-
-  const _UpdateEntry(
-      {required this.version, required this.date, required this.changes});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.primaryContainer,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                'v$version',
-                style: const TextStyle(
-                    color: AppColors.primaryDark,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(date,
-                style: const TextStyle(
-                    fontSize: 12, color: AppColors.onSurfaceVariant)),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ...changes.map((c) => Padding(
-              padding: const EdgeInsets.only(bottom: 4, right: 8, left: 8),
-              child: Row(
-                children: [
-                  const Icon(Icons.check_rounded,
-                      color: AppColors.success, size: 16),
-                  const SizedBox(width: 6),
-                  Expanded(
-                      child: Text(c, style: const TextStyle(fontSize: 13))),
-                ],
-              ),
-            )),
-      ],
-    );
-  }
-}
-
-class _ActionButtons extends StatelessWidget {
+class _StoreLinks extends StatelessWidget {
   final bool isAr;
+  const _StoreLinks({required this.isAr});
 
-  const _ActionButtons({required this.isAr});
+  Future<void> _launch(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _ActionBtn(
-            icon: Icons.star_rounded,
-            label: isAr ? 'تقييم التطبيق' : 'Rate App',
-            color: AppColors.warning,
-            onTap: () {},
-          ),
+  Widget build(BuildContext context) => _InfoCard(
+    icon: Icons.link_rounded, color: AppColors.info,
+    title: isAr ? 'روابط المتجر' : 'Store Links',
+    child: Row(children: [
+      Expanded(child: GestureDetector(
+        onTap: () => _launch(AppConstants.playStoreUrl),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(color: const Color(0xFF01875F).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF01875F).withOpacity(0.3))),
+          child: const Column(children: [
+            Icon(Icons.android_rounded, color: Color(0xFF01875F), size: 28),
+            SizedBox(height: 4),
+            Text('Google Play', style: TextStyle(color: Color(0xFF01875F), fontWeight: FontWeight.w600, fontSize: 12)),
+          ]),
+        ),
+      )),
+      const SizedBox(width: 10),
+      Expanded(child: GestureDetector(
+        onTap: () => _launch(AppConstants.appStoreUrl),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(color: const Color(0xFF333333).withOpacity(0.08),
+              borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF333333).withOpacity(0.2))),
+          child: const Column(children: [
+            Icon(Icons.apple_rounded, color: Color(0xFF333333), size: 28),
+            SizedBox(height: 4),
+            Text('App Store', style: TextStyle(color: Color(0xFF333333), fontWeight: FontWeight.w600, fontSize: 12)),
+          ]),
+        ),
+      )),
+    ]),
+  );
+}
+
+class _InfoCard extends StatelessWidget {
+  final IconData icon; final Color color; final String title; final Widget child;
+  const _InfoCard({required this.icon, required this.color, required this.title, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: Theme.of(context).cardTheme.color,
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 12)],
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(10)),
+          child: Icon(icon, color: color, size: 20),
         ),
         const SizedBox(width: 10),
-        Expanded(
-          child: _ActionBtn(
-            icon: Icons.share_rounded,
-            label: isAr ? 'مشاركة' : 'Share',
-            color: AppColors.primary,
-            onTap: () {},
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _ActionBtn(
-            icon: Icons.privacy_tip_rounded,
-            label: isAr ? 'الخصوصية' : 'Privacy',
-            color: AppColors.info,
-            onTap: () {},
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ActionBtn extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _ActionBtn({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withOpacity(0.2)),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 5),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  color: color, fontSize: 11, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DeveloperCard extends StatelessWidget {
-  final bool isAr;
-
-  const _DeveloperCard({required this.isAr});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.04), blurRadius: 10),
-        ],
-      ),
-      child: Column(
-        children: [
-          Text(
-            isAr ? 'تم التطوير بواسطة' : 'Developed by',
-            style: const TextStyle(
-                fontSize: 13, color: AppColors.onSurfaceVariant),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            AppConstants.developerName,
-            style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 16,
-                color: AppColors.primary),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${isAr ? 'آخر تحديث' : 'Last Update'}: ${AppConstants.lastUpdate}',
-            style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
-          ),
-        ],
-      ),
-    );
-  }
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+      ]),
+      const SizedBox(height: 16),
+      child,
+    ]),
+  );
 }
